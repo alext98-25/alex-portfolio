@@ -205,6 +205,13 @@
   .foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 12px; }
   .foot-cols h4 { font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
   .foot-cols a { display: block; width: max-content; }
+  /* contact + social logo buttons (official marks from Simple Icons, CC0) */
+  .icons { display: flex; gap: 10px; }
+  .foot-cols .icons a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); transition: background .35s, border-color .35s, transform .5s var(--ease); }
+  .icons a i { width: 20px; height: 20px; background: var(--text); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background .35s; }
+  .foot-cols .icons a:hover { transform: translateY(-3px); border-color: transparent; background: var(--brand); }
+  .icons a:hover i { background: #fff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .copyright { margin-top: 70px; font-size: 11px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
 
   /* ================= PLAYER MODAL ================= */
@@ -391,8 +398,14 @@
     </div>
     <div class="foot-cols">
       <div><h4>Based in</h4><span data-site="location">Kerala, India</span></div>
-      <div><h4>Get in touch</h4><a id="c-email" class="ph" href="#">you@example.com</a><a id="c-whatsapp" class="ph" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
-      <div><h4>Socials</h4><a id="c-instagram" class="ph" href="#" target="_blank" rel="noopener">Instagram</a><a id="c-behance" href="#" target="_blank" rel="noopener">Behance</a></div>
+      <div><h4>Get in touch</h4><div class="icons">
+        <a id="c-email" href="#" target="_blank" rel="noopener" title="Email (Gmail)" style="--logo:url('https://cdn.jsdelivr.net/npm/simple-icons@13/icons/gmail.svg');--brand:#EA4335"><i></i><span class="sr">Email</span></a>
+        <a id="c-whatsapp" href="#" target="_blank" rel="noopener" title="WhatsApp" style="--logo:url('https://cdn.jsdelivr.net/npm/simple-icons@13/icons/whatsapp.svg');--brand:#25D366"><i></i><span class="sr">WhatsApp</span></a>
+      </div></div>
+      <div><h4>Socials</h4><div class="icons">
+        <a id="c-instagram" href="#" target="_blank" rel="noopener" title="Instagram" style="--logo:url('https://cdn.jsdelivr.net/npm/simple-icons@13/icons/instagram.svg');--brand:#E4405F"><i></i><span class="sr">Instagram</span></a>
+        <a id="c-behance" href="#" target="_blank" rel="noopener" title="Behance" style="--logo:url('https://cdn.jsdelivr.net/npm/simple-icons@13/icons/behance.svg');--brand:#1769FF"><i></i><span class="sr">Behance</span></a>
+      </div></div>
     </div>
     <div class="copyright"><span>© <span id="yr"></span> <span data-site="full">Alex Thankachan</span></span><span>Video editor</span></div>
   </footer>
@@ -484,7 +497,9 @@ $$('[data-site="location"]').forEach(e => e.textContent = SITE.location);
 if (SITE.bio) { $("#bio").textContent = SITE.bio; $("#bio").classList.remove("ph"); }
 const contact = { email: SITE.email && "mailto:" + SITE.email, whatsapp: SITE.whatsapp && "https://wa.me/" + SITE.whatsapp,
   instagram: SITE.instagram && "https://instagram.com/" + SITE.instagram, behance: SITE.behance && "https://www.behance.net/" + SITE.behance };
-for (const [k, v] of Object.entries(contact)) { const a = $("#c-" + k); if (v) { a.href = v; a.classList.remove("ph"); if (k === "email") a.textContent = SITE.email; } }
+/* Gmail logo: opens Gmail compose on a computer, the mail app on a phone */
+if (SITE.email && finePointer) contact.email = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(SITE.email);
+for (const [k, v] of Object.entries(contact)) { const a = $("#c-" + k); if (v) a.href = v; else a.hidden = true; }
 $("#yr").textContent = new Date().getFullYear();
 const reps = Math.max(2, Math.ceil(10 / SITE.clients.length) * 2);   // enough copies for a seamless loop
 $("#marquee").innerHTML = Array.from({ length: reps }, () => SITE.clients).flat().map(c => `<span>${esc(c)}</span>`).join("");
