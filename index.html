@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Thankachan · Video Editor</title>
+<meta name="description" content="Alex Thankachan, video editor based in Dubai. Concerts and events, festivals, brand promos, real estate and long-form storytelling.">
+<meta property="og:title" content="Alex Thankachan · Video Editor">
+<meta property="og:image" content="media/work/showreel.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* premium navy / steel-blue theme, matched to the showreel */
+    --bg: #070b14;
+    --bg-2: #0d1526;
+    --text: #eef3fb;
+    --muted: #8593ad;
+    --line: rgba(143,169,214,.24);
+    --steel: #4f6fa3;
+    --accent: #8fa9d6;            /* light steel blue */
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --sans: "Inter", system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(.77,0,.18,1);
+    --pad: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.5; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body.loading { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img, video, iframe { display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .cond { font-family: var(--cond); font-weight: 600; text-transform: uppercase; letter-spacing: -.01em; line-height: .92; }
+  .ph { outline: 1px dashed rgba(143,169,214,.6); outline-offset: 3px; }
+  /* soft satin light + fine grain, like the showreel background */
+  body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background: radial-gradient(60% 50% at 70% 20%, rgba(79,111,163,.22), transparent 70%), radial-gradient(50% 45% at 15% 85%, rgba(79,111,163,.14), transparent 70%); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 150; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* custom cursor only with a real mouse */
+  @media (hover: hover) and (pointer: fine) { html.has-cursor, html.has-cursor * { cursor: none !important; } }
+
+  /* ================= LOADER ================= */
+  #loader { position: fixed; inset: 0; z-index: 100; background: radial-gradient(60% 50% at 50% 50%, #131c33, var(--bg) 70%); display: grid; place-items: center; transition: transform 1s var(--ease); }
+  #loader.done { transform: translateY(-100%); }
+  .ld-row { display: flex; align-items: center; gap: 26px; }
+  .ld-icon { width: 22px; height: 22px; opacity: 0; transform: scale(.4) rotate(-90deg); transition: opacity .6s, transform .8s var(--ease); }
+  .ld-icon.r { transform: scale(.4) rotate(90deg); }
+  #loader.show .ld-icon { opacity: 1; transform: none; }
+  .ld-brand { overflow: hidden; }
+  .ld-brand .logo-box { transform: translateY(110%); transition: transform .9s var(--ease) .15s; font-size: 34px; padding: 6px 12px 4px; }
+  #loader.show .ld-brand .logo-box { transform: none; }
+  .ld-bar { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: linear-gradient(90deg, var(--steel), var(--accent)); transform-origin: left; transform: scaleX(0); transition: transform .35s ease-out; }
+
+  /* logo: condensed name in a thin box */
+  .logo-box { display: inline-flex; flex-direction: column; align-items: center; border: 1.5px solid currentColor; padding: 3px 8px 2px; font-family: var(--cond); font-weight: 700; text-transform: uppercase; line-height: .9; letter-spacing: .02em; }
+  .logo-box small { font-family: var(--sans); font-size: .26em; font-weight: 500; letter-spacing: .38em; margin-top: 3px; padding-left: .38em; }
+
+  /* ================= NAV ================= */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; padding: var(--pad); mix-blend-mode: difference; color: #fff; pointer-events: none; }
+  .nav > * { pointer-events: auto; }
+  .nav-links { display: flex; flex-direction: column; font-size: 11px; font-weight: 500; text-transform: uppercase; line-height: 1.25; letter-spacing: .02em; }
+  .nav-links a { width: max-content; }
+  .nav-links a:hover, .nav-links a.on { opacity: .55; }
+  .nav .logo-box { font-size: 20px; }
+  .nav-right { justify-self: end; display: flex; gap: 6px; }
+  .tag-btn { font-size: 11px; font-weight: 500; text-transform: uppercase; padding: 4px 8px; border-radius: 2px; background: var(--text); color: var(--bg); letter-spacing: .02em; transition: background .2s; }
+  .tag-btn.dark { background: rgba(143,169,214,.22); color: #fff; }
+  .tag-btn:hover { background: var(--accent); color: var(--bg); }
+
+  /* full-screen menu */
+  #menu { position: fixed; inset: 0; z-index: 60; background: radial-gradient(70% 60% at 80% 20%, #131c33, var(--bg) 70%); padding: 90px var(--pad) var(--pad); display: flex; flex-direction: column; justify-content: space-between; clip-path: inset(0 0 100% 0); transition: clip-path .9s var(--ease); }
+  #menu.open { clip-path: inset(0 0 0 0); }
+  #menu .big a { display: block; font-size: clamp(56px, 12vw, 170px); overflow: hidden; }
+  #menu .big a span { display: inline-block; transform: translateY(105%); transition: transform .8s var(--ease); }
+  #menu.open .big a span { transform: none; }
+  #menu .big a:nth-child(2) span { transition-delay: .06s; } #menu .big a:nth-child(3) span { transition-delay: .12s; } #menu .big a:nth-child(4) span { transition-delay: .18s; }
+  #menu .big a:hover { color: var(--muted); }
+  #menu .foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+  #menu-close { position: absolute; top: var(--pad); right: var(--pad); }
+
+  /* ================= SECTION BAR  + ——— LABEL ——— + ================= */
+  .bar { position: relative; display: flex; align-items: center; justify-content: center; height: 34px; margin: 0 var(--pad); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .02em; }
+  .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); transform: scaleX(0); transition: transform 1.2s var(--ease); }
+  .bar.in::before { transform: scaleX(1); }
+  .bar i { position: absolute; top: 8px; font-style: normal; font-size: 14px; line-height: 1; color: var(--muted); }
+  .bar i:first-child { left: 0; } .bar i:last-child { right: 0; }
+  .bracket-link { display: inline-block; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .02em; padding: 2px 4px; position: relative; overflow: hidden; }
+  .bracket-link::before { content: "["; margin-right: 2px; } .bracket-link::after { content: "]"; margin-left: 2px; }
+  .bracket-link:hover { background: var(--text); color: var(--bg); }
+
+  /* word-by-word reveal */
+  .split .w { display: inline-block; overflow: hidden; vertical-align: top; }
+  .split .w > span { display: inline-block; transform: translateY(105%); transition: transform 1s var(--ease); }
+  .split.in .w > span { transform: none; }
+
+  /* ================= HERO (sticky video slider) ================= */
+  .hero { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0; background: var(--bg); }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; }
+  .slide.on { opacity: 1; }
+  .slide video, .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 7s linear; }
+  .slide.on video, .slide.on img { transform: scale(1); }
+  .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,20,.45), rgba(10,16,32,.15) 40%, rgba(7,11,20,.7)); }
+  .hero-copy { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; z-index: 2; pointer-events: none; padding: 0 var(--pad); }
+  .hero-title { font-size: clamp(54px, 8.5vw, 132px); overflow: hidden; }
+  .hero-title span, .hero-sub span { display: inline-block; transition: transform .9s var(--ease); }
+  .hero-sub { margin-top: 8px; font-size: 12px; font-weight: 500; overflow: hidden; }
+  .hero-copy.out .hero-title span, .hero-copy.out .hero-sub span { transform: translateY(110%); }
+  .hero-count { position: absolute; z-index: 3; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; }
+  .hero-count .track { width: 22px; height: 12px; border: 1px solid #fff; position: relative; overflow: hidden; }
+  .hero-count .fill { position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); }
+  .hero-hit { position: absolute; inset: 0; z-index: 1; }
+  .hero.clean .slide.on::after { opacity: 0; }
+  .slide::after { transition: opacity 1s; }
+
+  /* sections slide over the sticky hero */
+  main { position: relative; z-index: 1; background: radial-gradient(70% 45% at 80% 12%, rgba(79,111,163,.20), transparent 70%), radial-gradient(60% 40% at 10% 70%, rgba(79,111,163,.12), transparent 70%), var(--bg); background-attachment: fixed; }
+
+  /* ================= STATEMENT SECTIONS (over full-bleed media) ================= */
+  .statement { position: relative; padding-top: 14px; }
+  .statement .media { position: relative; height: 100vh; height: 100svh; margin-top: 14px; overflow: hidden; }
+  .statement .media video, .statement .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .statement .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,20,.55), rgba(10,16,32,.35) 50%, rgba(7,11,20,.7)); }
+  .statement .copy { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; gap: 22px; text-align: center; padding: 0 var(--pad); }
+  .statement h2 { font-size: clamp(48px, 7vw, 112px); max-width: 12ch; }
+  .statement.plain .media { background: transparent; }
+  .statement.plain .media::after { display: none; }
+
+  /* ================= WORK GRID ================= */
+  .work { padding: 14px 0 110px; }
+  .work-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; padding: 60px var(--pad) 26px; }
+  .work-head h2 { font-size: clamp(44px, 6vw, 92px); }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .filters button { font-size: 12px; font-weight: 500; text-transform: uppercase; padding: 2px 4px; color: var(--muted); }
+  .filters button::before { content: "["; margin-right: 2px; } .filters button::after { content: "]"; margin-left: 2px; }
+  .filters button.on, .filters button:hover { color: var(--text); }
+  .filters button.on { background: var(--text); color: var(--bg); }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0 var(--pad); }
+  .card[hidden] { display: none; }
+  .card .frame { position: relative; aspect-ratio: 9/16; overflow: hidden; background: var(--bg-2); border-radius: 4px; }
+  .card .frame > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; transition: transform 1s var(--ease), filter .6s; }
+  .card .frame iframe { pointer-events: none; }
+  .card:hover .frame > *:not(.hit) { transform: scale(1.05); }
+  .card .hit { z-index: 2; }
+  .card .meta { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0 18px; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+  .card .meta span:last-child { color: var(--muted); }
+  .grid.dim .card:not(:hover) .frame > *:not(.hit) { filter: brightness(.45) saturate(.6); }
+  .card .frame video.pv { opacity: 0; transition: opacity .5s, transform 1s var(--ease); }
+  .card.playing .frame video.pv { opacity: 1; }
+
+  /* ================= LONG-FORM STORIES (16:9) ================= */
+  .stories { padding: 14px 0 110px; }
+  .stories .grid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+  .stories .card .frame { aspect-ratio: 16/9; }
+  .stories .card .meta span:first-child { text-transform: none; font-size: 13px; letter-spacing: -.01em; }
+
+  /* ================= TILTED VERTICAL GRID (scroll animated) ================= */
+  .tilt { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+  .tilt-grid { position: absolute; left: 50%; top: 50%; width: 125vw; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; transform-origin: 50% 50%; will-change: transform; }
+  .tilt-col { display: flex; flex-direction: column; gap: 14px; will-change: transform; }
+  .tilt-card { position: relative; aspect-ratio: 9/16; border-radius: 10px; overflow: hidden; background: var(--bg-2); box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(143,169,214,.12); }
+  .tilt-card > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; pointer-events: none; }
+  .tilt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(7,11,20,.8) 80%); pointer-events: none; }
+  .tilt h2 { position: absolute; right: var(--pad); bottom: 7vh; z-index: 2; text-align: right; font-size: clamp(48px, 7.4vw, 118px); max-width: 9.5ch; }
+
+  /* ================= ABOUT ================= */
+  .about { padding: 14px 0 0; }
+  .about-body { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 90px var(--pad) 120px; align-items: end; }
+  .about h2 { font-size: clamp(48px, 7vw, 112px); }
+  .about .side { max-width: 460px; justify-self: end; }
+  .about .side p { color: #c3cde0; margin-bottom: 20px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; font-size: 12px; text-transform: uppercase; margin-bottom: 26px; }
+  .facts dt { color: var(--muted); } .facts dd { font-weight: 500; }
+  .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: saturate(.9); }
+  .portrait { position: relative; overflow: hidden; aspect-ratio: 4/5; max-width: 360px; background: var(--bg-2); display: grid; place-items: center; color: var(--muted); font-size: 12px; text-transform: uppercase; text-align: center; margin-bottom: 30px; border-radius: 3px; }
+
+  /* ================= REEL (grows on scroll) ================= */
+  .reel { padding: 14px 0 120px; }
+  .reel h2 { font-size: clamp(48px, 7vw, 112px); text-align: center; padding: 110px var(--pad) 70px; }
+  .reel-box { position: relative; margin: 0 auto; width: 62%; aspect-ratio: 16/9; overflow: hidden; border-radius: 6px; background: var(--bg-2); box-shadow: 0 30px 90px rgba(79,111,163,.25); will-change: width; }
+  .reel-box video, .reel-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reel-box .hit { position: absolute; inset: 0; z-index: 2; }
+  .reel-box .label { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 3; pointer-events: none; }
+
+  /* ================= CLIENTS MARQUEE ================= */
+  .clients { padding: 14px 0 0; }
+  .clients h2 { font-size: clamp(48px, 7vw, 112px); text-align: center; padding: 120px var(--pad) 110px; }
+  .marquee { overflow: hidden; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); padding: 22px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+  .marquee-track span { font-family: var(--cond); font-weight: 600; font-size: 26px; text-transform: uppercase; white-space: nowrap; padding: 0 26px; }
+  .marquee-track span::before { content: "["; color: var(--muted); margin-right: 34px; font-weight: 500; }
+  .marquee-track span::after { content: "]"; color: var(--muted); margin-left: 34px; font-weight: 500; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ================= FOOTER ================= */
+  footer { padding: 120px var(--pad) 24px; }
+  .foot-top { display: grid; grid-template-columns: 1fr auto; gap: 40px; padding: 0 0 80px; }
+  .foot-top .say { font-size: clamp(22px, 2.4vw, 34px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; max-width: 16ch; }
+  .foot-top nav { display: flex; flex-direction: column; font-size: 12px; text-transform: uppercase; font-weight: 500; }
+  .foot-top nav a:hover, .foot-cols a:hover { color: var(--accent); }
+  .foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 12px; }
+  .foot-cols h4 { font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .foot-cols a { display: block; width: max-content; }
+  .copyright { margin-top: 70px; font-size: 11px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+
+  /* ================= PLAYER MODAL ================= */
+  .modal { position: fixed; inset: 0; z-index: 80; background: rgba(5,8,15,.96); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal .box { height: 86vh; aspect-ratio: 9/16; max-width: 92vw; }
+  .modal .box.wide { height: auto; width: min(1200px, 92vw); aspect-ratio: 16/9; }
+  .modal iframe, .modal video { width: 100%; height: 100%; border: 0; background: #000; border-radius: 4px; }
+  .modal .close { position: absolute; top: var(--pad); right: var(--pad); }
+
+  /* ================= CURSOR ================= */
+  #cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; display: none; }
+  html.has-cursor #cursor { display: block; }
+  #cursor .dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; mix-blend-mode: difference; transition: transform .3s var(--ease), opacity .3s; }
+  #cursor .ring { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; color: #fff; opacity: 0; transform: scale(.4); transition: opacity .35s, transform .5s var(--ease); }
+  #cursor .ring circle.bg { opacity: .2; }
+  #cursor .ring circle.fg { transform: rotate(-90deg); transform-origin: 50% 50%; }
+  #cursor .icon { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; opacity: 0; transition: opacity .3s, transform .5s var(--ease); }
+  #cursor .label { position: absolute; left: 22px; top: -11px; padding: 4px 7px; border-radius: 2px; background: #fff; color: #000; font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; clip-path: inset(0 100% 0 0); transition: clip-path .45s var(--ease); }
+  #cursor.is-play .ring, #cursor.is-hero .ring { opacity: 1; transform: none; }
+  #cursor.is-play .icon, #cursor.is-hero .icon { opacity: 1; }
+  #cursor.is-play .dot, #cursor.is-hero .dot { transform: scale(0); }
+  #cursor.is-play .label, #cursor.is-hero .label { clip-path: inset(0 0 0 0); }
+  #cursor.is-link .dot { transform: scale(3.2); }
+  #cursor.is-prev .icon svg { transform: rotate(180deg); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } .stories .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 800px) {
+    .nav { grid-template-columns: 1fr auto; }
+    .nav-links { display: none; }
+    .hero-title { font-size: clamp(36px, 11vw, 80px); overflow-wrap: anywhere; }
+    .nav .logo-box { font-size: 17px; justify-self: start; }
+    .nav-right .tag-btn:first-child { display: none; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stories .grid { grid-template-columns: 1fr; }
+    .tilt-grid { width: 190vw; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tilt-col:nth-child(5) { display: none; }
+    .about-body { grid-template-columns: 1fr; padding: 70px var(--pad) 90px; }
+    .about .side { justify-self: start; }
+    .reel h2, .clients h2 { padding: 80px var(--pad) 50px; }
+    .reel-box { width: 86%; }
+    .foot-top { grid-template-columns: 1fr; }
+    .foot-cols { grid-template-columns: 1fr 1fr; }
+    .marquee-track span { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  }
+</style>
+</head>
+<body class="loading">
+
+<!-- LOADER -->
+<div id="loader" aria-hidden="true">
+  <div class="ld-row">
+    <svg class="ld-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4l12 8-12 8z"/></svg>
+    <div class="ld-brand"><span class="logo-box"><span data-site="first">Alex</span><small data-site="last">Thankachan</small></span></div>
+    <svg class="ld-icon r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 15h16M9 4v5M15 4v5M9 15v5M15 15v5"/></svg>
+  </div>
+  <div class="ld-bar" id="ld-bar"></div>
+</div>
+
+<!-- NAV -->
+<header class="nav">
+  <nav class="nav-links">
+    <a href="#grid">Work</a><a href="#stories">Stories</a><a href="#about">About</a><a href="#showreel">Showreel</a>
+  </nav>
+  <a href="#top" class="logo-box" aria-label="Home"><span data-site="first">Alex</span><small data-site="last">Thankachan</small></a>
+  <div class="nav-right">
+    <a href="#contact" class="tag-btn">Let's talk</a>
+    <button class="tag-btn dark" id="menu-open">Menu</button>
+  </div>
+</header>
+
+<div id="menu">
+  <button class="tag-btn" id="menu-close">Close</button>
+  <nav class="big">
+    <a href="#work" class="cond"><span>Work</span></a>
+    <a href="#stories" class="cond"><span>Stories</span></a>
+    <a href="#about" class="cond"><span>About</span></a>
+    <a href="#contact" class="cond"><span>Contact</span></a>
+  </nav>
+  <div class="foot"><span data-site="location">Dubai</span><span>Video editor · Available for projects</span></div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div id="slides"></div>
+  <div class="hero-hit" data-cursor="hero"></div>
+  <div class="hero-copy" id="hero-copy">
+    <div>
+      <h1 class="hero-title cond"><span id="hero-title"></span></h1>
+      <div class="hero-sub"><span id="hero-sub"></span></div>
+    </div>
+  </div>
+  <div class="hero-count"><span id="hero-now">01</span><span class="track"><span class="fill" id="hero-fill"></span></span><span id="hero-total">01</span></div>
+</section>
+
+<main>
+  <!-- WORK STATEMENT -->
+  <section class="statement" id="work">
+    <div class="bar"><i>+</i>Work<i>+</i></div>
+    <div class="media">
+      <video src="media/work/unionville-hero.mp4" poster="media/work/unionville.jpg" muted loop playsinline autoplay preload="metadata"></video>
+      <div class="copy">
+        <h2 class="cond split">I cut. You get watched.</h2>
+        <a href="#grid" class="bracket-link">See the work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK GRID -->
+  <section class="work" id="grid">
+    <div class="work-head">
+      <h2 class="cond split">Selected edits</h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <!-- LONG-FORM STORIES -->
+  <section class="stories" id="stories">
+    <div class="bar"><i>+</i>Long-form<i>+</i></div>
+    <div class="work-head">
+      <h2 class="cond split">Stories, not just clips</h2>
+    </div>
+    <div class="grid" id="story-cards"></div>
+  </section>
+
+  <!-- TILTED VERTICAL GRID -->
+  <section class="statement plain" id="vertical">
+    <div class="bar"><i>+</i>Vertical<i>+</i></div>
+  </section>
+  <section class="tilt" id="tilt">
+    <div class="tilt-grid" id="tilt-grid"></div>
+    <h2 class="cond split">Made for the vertical screen.</h2>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="bar"><i>+</i>About<i>+</i></div>
+    <div class="about-body">
+      <div>
+        <div class="portrait"><img src="media/work/alex.jpg" alt="Alex Thankachan" loading="lazy"></div>
+        <h2 class="cond split">Edits that make people stay.</h2>
+      </div>
+      <div class="side">
+        <p class="ph" id="bio">I'm a video editor with 3+ years of cutting concerts, festivals, brand promos, real estate and long-form stories. Hook first, tight pacing, and sound that lands, whether it's a 30-second Reel or a 17-minute wedding film.</p>
+        <dl class="facts">
+          <dt>Name</dt><dd data-site="full">Alex Thankachan</dd>
+          <dt>Based in</dt><dd data-site="location">Dubai</dd>
+          <dt>Experience</dt><dd>3+ years</dd>
+          <dt>Status</dt><dd>Available for projects</dd>
+          <dt>Tools</dt><dd>DaVinci Resolve · CapCut · Claude</dd>
+        </dl>
+        <a href="#contact" class="bracket-link">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWREEL -->
+  <section class="reel" id="showreel">
+    <div class="bar"><i>+</i>Showreel<i>+</i></div>
+    <h2 class="cond split">The reel deal.</h2>
+    <div class="reel-box" id="reel-box">
+      <video src="media/work/showreel.mp4" poster="media/work/showreel.jpg" muted loop playsinline preload="metadata"></video>
+      <div class="hit" data-cursor="play" id="reel-hit"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="clients">
+    <div class="bar"><i>+</i>Clients<i>+</i></div>
+    <h2 class="cond split">People I've cut for.</h2>
+    <div class="marquee"><div class="marquee-track" id="marquee"></div></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="foot-top">
+      <p class="say">Got footage? I've got timelines and too much coffee.</p>
+      <nav><a href="#grid">Work</a><a href="#stories">Stories</a><a href="#about">About</a><a href="#showreel">Showreel</a></nav>
+    </div>
+    <div class="foot-cols">
+      <div><h4>Based in</h4><span data-site="location">Dubai</span></div>
+      <div><h4>Get in touch</h4><a id="c-email" class="ph" href="#">you@example.com</a><a id="c-whatsapp" class="ph" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+      <div><h4>Socials</h4><a id="c-instagram" class="ph" href="#" target="_blank" rel="noopener">Instagram</a><a id="c-behance" href="#" target="_blank" rel="noopener">Behance</a></div>
+    </div>
+    <div class="copyright"><span>© <span id="yr"></span> <span data-site="full">Alex Thankachan</span></span><span>Video editor</span></div>
+  </footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video player">
+  <button class="tag-btn close" id="modal-close">Close</button>
+  <div class="box" id="modal-box"></div>
+</div>
+
+<div id="cursor" aria-hidden="true">
+  <div class="dot"></div>
+  <svg class="ring" viewBox="0 0 30 30" fill="none"><circle class="bg" cx="15" cy="15" r="13.25" stroke="currentColor" stroke-width="1.5"/><circle class="fg" id="ring-fg" cx="15" cy="15" r="13.25" stroke="currentColor" stroke-width="1.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" stroke-linecap="round"/></svg>
+  <div class="icon"><svg width="13" height="13" viewBox="0 0 15 15" fill="none" stroke="#fff" stroke-width="1.5" id="cur-icon"><path d="M4 2.5l8 5-8 5z" fill="#fff"/></svg></div>
+  <div class="label" id="cur-label">Play</div>
+</div>
+
+<script>
+/* =========================================================
+   EDIT HERE: your details and work
+   ========================================================= */
+const SITE = {
+  name: "Alex Thankachan",
+  location: "Dubai, United Arab Emirates",
+  bio: "I'm a video editor with 3+ years of cutting concerts, festivals, brand promos, real estate and long-form stories. Hook first, tight pacing, and sound that lands, whether it's a 30-second Reel or a 17-minute wedding film.",
+  email: "alexthengumpallil98@gmail.com",
+  whatsapp: "919061630876",          // digits with country code
+  instagram: "_mr_ares",         // handle without @
+  behance: "alexthankachan2",
+  clients: ["Levitate Entertainment", "Captain Brand", "Gajarajakkanmar"],   // add more client or brand names here
+};
+
+const W = "media/work/";
+/* Full-screen slides at the top. ms = how long the slide stays. Click opens the full video. */
+const HERO = [
+  { title: "Showreel", sub: "Alex Thankachan · 2026", file: W + "showreel.mp4", poster: W + "showreel.jpg", ms: 45500, wide: true, clean: true },   // clean = no title over it (the reel has its own)
+  { title: "Rimi Tomy Live", sub: "Concert · Edmonton", file: W + "rimi-hero.mp4", poster: W + "rimi-edmonton.jpg", open: { file: W + "rimi-edmonton.mp4", poster: W + "rimi-edmonton.jpg" } },
+  { title: "Long Distance to Marriage", sub: "Wedding film", file: W + "wedding-hero.mp4", poster: W + "wedding.jpg", open: { youtube: "kLCihpCAFRI", wide: true } },
+];
+
+/* Vertical work. file = full video (with sound), loop = short silent preview, poster = still.
+   behance: id of a Behance video. */
+const L = (name, cat, title) => ({ file: W + name + ".mp4", loop: W + name + "-loop.mp4", poster: W + name + ".jpg", cat, title });
+const B = (behance, cat, title) => ({ behance, cat, title });
+const PROJECTS = [
+  L("rimi-edmonton", "Concerts & events", "Rimi Tomy Live · Edmonton"),
+  L("kaushik", "Concerts & events", "Kaushik Live"),
+  L("sreenath", "Concerts & events", "Sreenath Live"),
+  L("toronto-live", "Concerts & events", "Toronto Live · Highlights"),
+  L("reactions", "Concerts & events", "Audience reactions"),
+  L("party-night", "Concerts & events", "Party night"),
+  L("onam-highlights", "Festivals", "Maha Onam · Highlights"),
+  L("onam-day", "Festivals", "Maha Onam · Day reel"),
+  L("onam-teaser", "Festivals", "Maha Onam 2026 · Teaser"),
+  L("onam-host", "Festivals", "Maha Onam · Host promo"),
+  L("cash-count", "Brands", "Cash Count · Promo"),
+  L("dopamine", "Brands", "Dopamine · Toronto"),
+  L("book-promo", "Brands", "Gajarajakkanmar · Book promo"),
+  ...["5WjPIHn4h_x","3ByPpPbvYJD","Mi8mLnwjP23","DMG6UJ9hBtM","QA4NaEpiy2q","-RQ6mKitRuZ","M4Lb7Zgb66B"].map((id, i) => B(id, "Real estate", "Property Reel " + String(i + 1).padStart(2, "0"))),
+];
+
+/* Long-form (16:9). youtube = YouTube id, or file = mp4 in media/work. link = open on YouTube instead. */
+const Y = (youtube, name, title, cat) => ({ youtube, loop: W + name + "-loop.mp4", poster: W + name + ".jpg", title, cat, wide: true });
+const STORIES = [
+  Y("kLCihpCAFRI", "wedding", "From Long Distance to Marriage", "Wedding film"),
+  { file: W + "unionville.mp4", loop: W + "unionville-loop.mp4", poster: W + "unionville.jpg", title: "Unionville", cat: "Short film", wide: true },
+  Y("PXXC5F-9UyE", "byd", "BYD: the story of Tesla's rival", "Brand story"),
+  Y("dX9IyzYEwDY", "woven-city", "The Woven City", "Brand story"),
+  Y("WmVzVypf58k", "gran-turismo", "From gamer to race-car driver", "Brand story"),
+  Y("e4md4F8wxww", "best-product", "The best product that sank a company", "Brand story"),
+  Y("w9ZqLET97kk", "onlyfans", "Money, fame and a digital empire", "Brand story"),
+  Y("R5qdfHFwKv8", "vw-sausage", "Volkswagen's best-selling sausage", "Brand story"),
+  { link: "https://youtu.be/MEfgg25UqQw", poster: "https://i.ytimg.com/vi/MEfgg25UqQw/hqdefault.jpg", title: "One more story · watch on YouTube", cat: "Brand story" },
+];
+/* ========================================================= */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ccv = id => `https://www-ccv.adobe.io/v1/player/ccv/${encodeURIComponent(id)}/embed?api_key=behance1&bgcolor=%23000000`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+/* ---------- site details ---------- */
+const parts = SITE.name.split(" "), last = parts.length > 1 ? parts.pop() : "", first = parts.join(" ");
+$$('[data-site="first"]').forEach(e => e.textContent = first);
+$$('[data-site="last"]').forEach(e => e.textContent = last);
+$$('[data-site="full"]').forEach(e => e.textContent = SITE.name);
+$$('[data-site="location"]').forEach(e => e.textContent = SITE.location.split(",")[0]);
+if (SITE.bio) { $("#bio").textContent = SITE.bio; $("#bio").classList.remove("ph"); }
+const contact = { email: SITE.email && "mailto:" + SITE.email, whatsapp: SITE.whatsapp && "https://wa.me/" + SITE.whatsapp,
+  instagram: SITE.instagram && "https://instagram.com/" + SITE.instagram, behance: SITE.behance && "https://www.behance.net/" + SITE.behance };
+for (const [k, v] of Object.entries(contact)) { const a = $("#c-" + k); if (v) { a.href = v; a.classList.remove("ph"); if (k === "email") a.textContent = SITE.email; } }
+$("#yr").textContent = new Date().getFullYear();
+const reps = Math.max(2, Math.ceil(10 / SITE.clients.length) * 2);   // enough copies for a seamless loop
+$("#marquee").innerHTML = Array.from({ length: reps }, () => SITE.clients).flat().map(c => `<span>${esc(c)}</span>`).join("");
+
+/* ---------- split headings into words ---------- */
+$$(".split").forEach(el => { el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><span style="transition-delay:${i * 70}ms">${esc(w)}</span></span>`).join(" "); });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .25 });
+$$(".split, .bar").forEach(el => io.observe(el));
+
+/* ---------- loader ---------- */
+(function loader() {
+  const L = $("#loader"), bar = $("#ld-bar"), t0 = performance.now();
+  let p = 0, loaded = false;
+  requestAnimationFrame(() => L.classList.add("show"));
+  addEventListener("load", () => loaded = true);
+  setTimeout(() => loaded = true, 6000);               // never wait forever
+  (function tick() {
+    const target = loaded && performance.now() - t0 > 1400 ? 1 : Math.min(.9, (performance.now() - t0) / 2200);
+    p += (target - p) * .12; bar.style.transform = `scaleX(${p})`;
+    if (p > .995) { setTimeout(() => { L.classList.add("done"); document.body.classList.remove("loading"); startHero(); }, 250); return; }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- hero slider ---------- */
+const SLIDE_MS = 7000;
+let cur = 0, slideStart = 0, heroTimer;
+$("#slides").innerHTML = HERO.map((s, i) => `<div class="slide${i ? "" : " on"}">${s.file
+  ? `<video src="${esc(s.file)}" poster="${esc(s.poster || "")}" muted loop playsinline preload="${i ? "metadata" : "auto"}"></video>`
+  : `<img src="${esc(s.poster)}" alt="">`}</div>`).join("");
+const slideMs = () => HERO[cur].ms || SLIDE_MS;
+$("#hero-total").textContent = String(HERO.length).padStart(2, "0");
+function showSlide(i, dir = 1) {
+  const slides = $$(".slide"); i = (i + HERO.length) % HERO.length;
+  const copy = $("#hero-copy"); copy.classList.add("out");
+  setTimeout(() => { $("#hero-title").textContent = HERO[i].title; $("#hero-sub").textContent = HERO[i].sub; if (!HERO[i].clean) copy.classList.remove("out"); }, i === cur ? 0 : 450);
+  $(".hero").classList.toggle("clean", !!HERO[i].clean);
+  slides.forEach((s, k) => { s.classList.toggle("on", k === i); const v = s.querySelector("video"); if (v) { if (k === i) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); } });
+  cur = i; slideStart = performance.now();
+  $("#hero-now").textContent = String(i + 1).padStart(2, "0");
+}
+function startHero() { $("#hero-copy").classList.add("out"); showSlide(0); }
+$("#hero-title").textContent = HERO[0].title; $("#hero-sub").textContent = HERO[0].sub; $("#hero-copy").classList.add("out");
+$(".hero-hit").addEventListener("click", () => openPlayer(HERO[cur].open || HERO[cur]));
+function heroProgress() { return Math.min(1, (performance.now() - slideStart) / slideMs()); }
+(function heroLoop() {
+  if (!document.body.classList.contains("loading")) {
+    const p = heroProgress(); $("#hero-fill").style.transform = `scaleX(${p})`;
+    if (p >= 1 && HERO.length > 1) showSlide(cur + 1); else if (p >= 1) slideStart = performance.now();
+  }
+  requestAnimationFrame(heroLoop);
+})();
+
+/* ---------- work grid ---------- */
+function media(p, interactive) {
+  if (p.behance) return `<iframe src="${ccv(p.behance)}" loading="lazy" title="${esc(p.title)}" ${interactive ? 'allow="autoplay; fullscreen" allowfullscreen' : 'tabindex="-1"'}></iframe>`;
+  if (p.youtube) return interactive ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube)}?autoplay=1&rel=0" allow="autoplay; fullscreen" allowfullscreen></iframe>` : `<img src="${esc(p.poster || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/hqdefault.jpg`)}" alt="" loading="lazy">`;
+  if (p.file) return interactive ? `<video src="${esc(p.file)}" poster="${esc(p.poster || "")}" controls autoplay playsinline></video>` : `<img src="${esc(p.poster)}" alt="" loading="lazy">`;
+  if (p.link) return `<img src="${esc(p.poster)}" alt="" loading="lazy">`;
+  return "";
+}
+const cardHTML = (p, i, list) => `
+  <article class="card" data-cat="${esc(p.cat)}">
+    <div class="frame">${media(p, false)}${p.loop ? `<video class="pv" data-src="${esc(p.loop)}" muted loop playsinline preload="none"></video>` : ""}<div class="hit" data-cursor="play" data-list="${list}" data-i="${i}"></div></div>
+    <div class="meta"><span>${esc(p.title)}</span><span>${esc(p.cat)}</span></div>
+  </article>`;
+$("#cards").innerHTML = PROJECTS.map((p, i) => cardHTML(p, i, "p")).join("");
+$("#story-cards").innerHTML = STORIES.map((p, i) => cardHTML(p, i, "s")).join("");
+$$(".card .hit").forEach(h => h.addEventListener("click", () => {
+  const p = (h.dataset.list === "s" ? STORIES : PROJECTS)[+h.dataset.i];
+  p.link ? window.open(p.link, "_blank", "noopener") : openPlayer(p);
+}));
+/* hover a card: its silent preview plays (like 1820) */
+$$(".card").forEach(c => {
+  const v = c.querySelector("video.pv"); if (!v || !finePointer) return;
+  c.addEventListener("mouseenter", () => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().then(() => c.classList.add("playing")).catch(() => {}); });
+  c.addEventListener("mouseleave", () => { c.classList.remove("playing"); v.pause(); });
+});
+const cats = ["All", ...new Set(PROJECTS.map(p => p.cat))];
+$("#filters").innerHTML = cats.map((c, i) => `<button class="${i ? "" : "on"}">${esc(c)}</button>`).join("");
+$$("#filters button").forEach(b => b.addEventListener("click", () => {
+  $$("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  $$("#cards .card").forEach(c => c.hidden = !(b.textContent === "All" || c.dataset.cat === b.textContent));
+}));
+$$(".grid").forEach(g => { g.addEventListener("mouseenter", () => finePointer && g.classList.add("dim")); g.addEventListener("mouseleave", () => g.classList.remove("dim")); });
+
+/* ---------- player ---------- */
+function openPlayer(p) {
+  const box = $("#modal-box"); box.className = "box" + (p.wide ? " wide" : "");
+  box.innerHTML = media(p, true); $("#modal").classList.add("open");
+}
+function closePlayer() { $("#modal").classList.remove("open"); setTimeout(() => $("#modal-box").innerHTML = "", 400); }
+$("#modal-close").onclick = closePlayer;
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closePlayer(); });
+addEventListener("keydown", e => { if (e.key === "Escape") { closePlayer(); $("#menu").classList.remove("open"); } });
+$("#reel-hit").addEventListener("click", () => openPlayer(HERO[0]));
+
+/* ---------- menu ---------- */
+$("#menu-open").onclick = () => $("#menu").classList.add("open");
+$("#menu-close").onclick = () => $("#menu").classList.remove("open");
+$$("#menu a").forEach(a => a.addEventListener("click", () => $("#menu").classList.remove("open")));
+
+/* ---------- tilted vertical grid ---------- */
+const COLS = 5, PER = 4;
+const tiltItems = [];
+const loops = PROJECTS.filter(p => p.loop);
+for (let i = 0; i < COLS * PER; i++) tiltItems.push(loops[(i * 7) % loops.length]);   // spread so neighbours differ
+$("#tilt-grid").innerHTML = Array.from({ length: COLS }, (_, c) => `<div class="tilt-col">${
+  tiltItems.slice(c * PER, c * PER + PER).map(t => `<div class="tilt-card"><video data-src="${esc(t.loop)}" poster="${esc(t.poster)}" muted loop playsinline preload="none"></video></div>`).join("")}</div>`).join("");
+/* the tilted videos only load and play while the section is on screen */
+new IntersectionObserver(([e]) => $$("#tilt-grid video").forEach(v => {
+  if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: "200px" }).observe($("#tilt"));
+
+/* ---------- scroll-driven motion ---------- */
+const tilt = $("#tilt"), grid = $("#tilt-grid"), colsEl = $$(".tilt-col"), reelBox = $("#reel-box");
+function progress(el) { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height))); }
+function onScroll() {
+  if (reduce) return;
+  const p = progress(tilt);                                       // 0 → 1 while the section crosses the screen
+  const rx = 18 * (1 - p), rz = -12 + 2 * p, s = 1.15 + .1 * (1 - p);
+  grid.style.transform = `translate(-50%,-50%) perspective(1400px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${s})`;
+  colsEl.forEach((c, i) => c.style.transform = `translateY(${(i % 2 ? -1 : 1) * (p - .5) * 340}px)`);
+  const q = Math.min(1, progress(reelBox) * 1.8);                 // showreel grows to full width
+  const minW = innerWidth < 800 ? 86 : 62;
+  reelBox.style.width = (minW + (100 - minW) * q) + "%";
+  reelBox.style.borderRadius = (6 * (1 - q)) + "px";
+  const v = reelBox.querySelector("video"); if (q > .05 && v.paused) v.play().catch(() => {}); else if (q <= .05 && !v.paused) v.pause();
+}
+addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+
+/* ---------- custom cursor ---------- */
+if (finePointer && !reduce) {
+  document.documentElement.classList.add("has-cursor");
+  const C = $("#cursor"), ring = $("#ring-fg"), label = $("#cur-label");
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, mode = "";
+  addEventListener("mousemove", e => { x = e.clientX; y = e.clientY; });
+  document.addEventListener("mouseleave", () => C.style.opacity = 0);
+  document.addEventListener("mouseenter", () => C.style.opacity = 1);
+  document.addEventListener("mouseover", e => {
+    const t = e.target.closest("[data-cursor], a, button");
+    mode = t ? (t.dataset.cursor || "link") : "";
+    C.className = mode ? "is-" + mode : "";
+    label.textContent = mode === "hero" ? "Watch" : "Play";
+  });
+  (function follow() {
+    cx += (x - cx) * .2; cy += (y - cy) * .2;
+    C.style.transform = `translate(${cx}px, ${cy}px)`;
+    if (mode === "hero") {
+      ring.style.strokeDashoffset = 100 - heroProgress() * 100;      // ring fills with the slide timer
+
+    } else ring.style.strokeDashoffset = 0;
+    requestAnimationFrame(follow);
+  })();
+}
+</script>
+</body>
+</html>
